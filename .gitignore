@@ -1,0 +1,7 @@
+/build
+/install
+/log
+yolov8n.pt
+# Python cache e compilati
+__pycache__/
+*.pyc

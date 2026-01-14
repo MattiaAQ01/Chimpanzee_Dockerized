@@ -1,0 +1,49 @@
+services:
+  simulation:
+    build: .
+    image: chimpanzee_metalmonkeys:latest
+    container_name: hunter_simulation
+    ports:
+      - "6080:80"
+    environment:
+      - DISPLAY=:1
+    networks:
+      - ros_net
+    # No command override: runs supervisord -> VNC + hunter_sim.launch.py (via /etc/supervisor/conf.d/glvis_sim.conf)
+
+  perception:
+
+    image: chimpanzee_metalmonkeys:latest
+    entrypoint: /ros_entrypoint.sh
+    container_name: hunter_perception
+    command: ros2 run hunter_perception vision_node --ros-args --params-file /home/ubuntu/ros2_ws/src/hunter_bringup/config/params.yaml
+    networks:
+      - ros_net
+    depends_on:
+      - simulation
+
+  control:
+
+    image: chimpanzee_metalmonkeys:latest
+    entrypoint: /ros_entrypoint.sh
+    container_name: hunter_control
+    command: ros2 run hunter_control control_node
+    networks:
+      - ros_net
+    depends_on:
+      - simulation
+
+  battery:
+
+    image: chimpanzee_metalmonkeys:latest
+    entrypoint: /ros_entrypoint.sh
+    container_name: hunter_battery
+    command: ros2 run hunter_control battery_node
+    networks:
+      - ros_net
+    depends_on:
+      - simulation
+
+networks:
+  ros_net:
+    driver: bridge
